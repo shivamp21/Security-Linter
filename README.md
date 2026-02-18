@@ -31,6 +31,62 @@ python demo/run_demo.py
 
 Reports are written to `demo/output/` (JSON, SARIF, HTML). See [demo/README.md](demo/README.md) for what each file demonstrates and how to try baselining and custom rules.
 
+### Sample output (scanning the demo)
+
+**Console report:**
+
+```
+=== SecScanner Report ===
+
+Scanned 10 files
+
+Findings: 30 total
+  Critical: 7, High: 9, Medium: 14, Low: 0
+
+  [CRITICAL] S003: Possible hard-coded secret in variable API_KEY
+    demo/app.py:9
+    > API_KEY = "DEMO_PLACEHOLDER_USE_ENV_VAR_IN_PRODUCTION_12345"
+    Fix: Use environment variables or a secrets manager; never commit secrets.
+
+  [HIGH] S001: SQL query built with string formatting; possible SQL injection
+    demo/database.py:10
+    > cursor.execute("SELECT * FROM users WHERE id = %s" % user_id)
+    Fix: Use parameterized queries (e.g. cursor.execute(sql, (params,)) or ORM).
+
+  [HIGH] S006: open() with possibly user-controlled path; path traversal risk
+    demo/files.py:8
+    > with open(filename_from_request) as f:
+    Fix: Validate and sanitize paths; use os.path.realpath and ensure path is under allowed root.
+
+  [HIGH] S008: Admin or sensitive route '/admin/dashboard' has no auth decorator
+    demo/flask_app.py:15
+    Fix: Add @login_required or role check; do not trust client for admin actions.
+
+  [MEDIUM] S004: MD5 is cryptographically weak; do not use for security purposes
+    demo/crypto.py:10
+    > return hashlib.md5(password.encode()).hexdigest()
+    Fix: Use SHA-256 or stronger (e.g. hashlib.sha256) or bcrypt/argon2 for passwords.
+  ...
+```
+
+**JSON report** (excerpt: scorecard):
+
+```json
+{
+  "summary": { "total": 30, "critical": 7, "high": 9, "medium": 14, "low": 0 },
+  "scorecard": {
+    "by_category": { "secrets": 6, "injection": 2, "design_smell": 5, "crypto": 3, "misconfig": 3 },
+    "top_vulnerable_files": [
+      { "file": "app.py", "count": 6 },
+      { "file": "flask_app.py", "count": 6 },
+      { "file": "secrets_demo.py", "count": 4 }
+    ]
+  }
+}
+```
+
+**HTML report** — running `python demo/run_demo.py` generates `demo/output/report.html` with a full findings table and scorecard for viewing in a browser.
+
 ## Usage
 
 ```bash
