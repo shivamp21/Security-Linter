@@ -1,0 +1,11 @@
+# Example YAML rule for SecScanner (optional custom rules)
+# Place under rules/ or .secscanner/rules/ and reference via --rules-dir if supported.
+
+rules:
+  - id: CUSTOM-001
+    pattern: "eval\\s*\\("
+    message: "Use of eval() is dangerous; prefer ast.literal_eval or safe parsing"
+    severity: high
+    category: injection
+    why: "eval executes arbitrary code."
+    fix: "Use ast.literal_eval for literals or avoid dynamic code execution."
